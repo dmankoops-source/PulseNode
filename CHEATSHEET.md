@@ -30,3 +30,8 @@ docker run -d --name pulsenode -p 8081:8080 pulsenode:v1
 docker ps -a
 docker logs pulsenode
 docker rm -f pulsenode
+
+## Диагностика и принудительное удаление
+docker ps -a
+docker logs pulsenode
+docker rm -f pulsenode

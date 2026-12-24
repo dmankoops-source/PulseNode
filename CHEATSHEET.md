@@ -11,11 +11,13 @@
 - `ssh-keygen -t ed25519 -C "EMAIL" -f ~/.ssh/id_ed25519_it` — генерация отдельного ключа
 - `pbcopy < ~/.ssh/id_ed25519_it.pub` — копирование публичного ключа в буфер macOS
 - `ssh -T git@github.com` — проверка авторизации на GitHub
-- `git init && git branch -M main` — инициализация репо и ветка main
-- `git add <file> && git commit -m "msg"` — локальный коммит (сохранение в .git)
+- `git init && git branch -M main` — инициализация репо и ветка `main`
+- `git add <file> && git commit -m "msg"` — локальный коммит (сохранение в `.git`)
 - `git remote add origin <ssh_url>` — привязка удалённого репозитория
 - `git push -u origin main` — отправка ветки на GitHub
 
+## PulseNode (сборка, запуск и проверка)
+```bash
 docker build -t pulsenode:v1 .
 docker images
 docker run -d --name pulsenode -p 8080:8080 pulsenode:v1
@@ -25,13 +27,11 @@ lsof -iTCP:8080 -sTCP:LISTEN -P
 docker stop pulsenode
 docker rm pulsenode
 docker run -d --name pulsenode -p 8081:8080 pulsenode:v1
+```
 
 ## Диагностика и принудительное удаление
+```bash
 docker ps -a
 docker logs pulsenode
 docker rm -f pulsenode
-
-## Диагностика и принудительное удаление
-docker ps -a
-docker logs pulsenode
-docker rm -f pulsenode
+```

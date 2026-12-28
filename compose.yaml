@@ -1,0 +1,15 @@
+services:
+  pulsenode:
+    build:
+      context: .
+    image: pulsenode:v1
+    container_name: pulsenode
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    volumes:
+      - pulsenode_data:/app/data
+
+volumes:
+  pulsenode_data:
+    external: true

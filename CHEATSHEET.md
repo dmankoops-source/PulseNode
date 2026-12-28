@@ -58,3 +58,31 @@ docker rm -f pulsenode
 - `1` — ошибка внутри приложения / необработанное исключение.
 - `137` — `SIGKILL` (`128 + 9`); если `OOMKilled=false`, значит прибили извне/при остановке рантайма, а не по лимиту памяти.
 - `143` — штатная остановка по `SIGTERM` (`128 + 15`).
+## Рантайм, volumes и проверка живучести данных
+```bash
+docker ps -a
+docker inspect -f '{{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}}' pulsenode
+docker logs -t --tail 50 pulsenode
+docker volume create pulsenode_data
+docker volume inspect pulsenode_data
+docker rm pulsenode
+docker run -d --name pulsenode --restart unless-stopped -p 8081:8080 -v pulsenode_data:/app/data pulsenode:v1
+docker inspect -f '{{range .Mounts}}{{.Type}} {{.Name}} -> {{.Destination}}{{println}}{{end}}' pulsenode
+docker exec pulsenode sh -c 'mkdir -p /app/data && echo "run-1 $(date -u)" >> /app/data/events.log && cat /app/data/events.log'
+docker rm -f pulsenode
+docker run -d --name pulsenode --restart unless-stopped -p 8081:8080 -v pulsenode_data:/app/data pulsenode:v1
+docker exec pulsenode cat /app/data/events.log
+```
+
+### Что делает каждая команда (по-русски)
+- `docker ps -a` — показывает все контейнеры (и живые, и упавшие/остановленные) с кодом выхода.
+- `docker inspect -f '...'` — достаёт точечные метаданные (статус, код выхода, флаг OOM, число рестартов) без чтения огромного JSON.
+- `docker logs -t --tail 50 pulsenode` — выводит последние 50 строк логов с метками времени.
+- `docker volume create pulsenode_data` — создаёт именованный том (volume) в рантайме, который живёт отдельно от контейнеров.
+- `docker volume inspect pulsenode_data` — показывает драйвер, область видимости и внутренний mountpoint тома.
+- `docker rm pulsenode` — удаляет уже остановленный контейнер, чтобы освободить его имя и метаданные.
+- `docker run -d --name pulsenode --restart unless-stopped -p 8081:8080 -v pulsenode_data:/app/data pulsenode:v1` — запускает контейнер в фоне с автоперезапуском при сбоях, пробросом порта и монтированием тома в `/app/data`.
+- `docker inspect -f '{{range .Mounts}}...'` — проверяет, какие тома/папки реально примонтированы внутрь контейнера.
+- `docker exec pulsenode sh -c '...'` — выполняет команду внутри уже работающего контейнера (здесь — записывает тестовую строку в `/app/data/events.log`).
+- `docker rm -f pulsenode` — принудительно сносит текущий контейнер вместе с его локальным слоем.
+- `docker exec pulsenode cat /app/data/events.log` — читает файл из нового контейнера, доказывая, что данные пережили пересоздание.

@@ -86,3 +86,10 @@ docker exec pulsenode cat /app/data/events.log
 - `docker exec pulsenode sh -c '...'` — выполняет команду внутри уже работающего контейнера (здесь — записывает тестовую строку в `/app/data/events.log`).
 - `docker rm -f pulsenode` — принудительно сносит текущий контейнер вместе с его локальным слоем.
 - `docker exec pulsenode cat /app/data/events.log` — читает файл из нового контейнера, доказывая, что данные пережили пересоздание.
+
+## Переезд на compose.yaml и внешний том
+- `docker rm -f pulsenode` — удаляет старый контейнер перед переходом на Compose.
+- `docker compose up -d --build` — собирает образ при необходимости и поднимает сервисы из `compose.yaml` в фоне.
+- `docker compose ps` — показывает состояние, порты и команду сервисов текущего проекта.
+- `docker compose config --volumes` — проверяет тома, задействованные в конфигурации Compose.
+- `docker exec pulsenode cat /app/data/events.log` — проверяет, что данные в томе сохранились после пересоздания.

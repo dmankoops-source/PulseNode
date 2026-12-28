@@ -93,3 +93,8 @@ docker exec pulsenode cat /app/data/events.log
 - `docker compose ps` — показывает состояние, порты и команду сервисов текущего проекта.
 - `docker compose config --volumes` — проверяет тома, задействованные в конфигурации Compose.
 - `docker exec pulsenode cat /app/data/events.log` — проверяет, что данные в томе сохранились после пересоздания.
+
+## Конфигурация через .env и healthcheck
+- `docker compose config` — проверяет итоговый конфиг после подстановки переменных из `.env`.
+- `docker compose up -d --build` — пересоздаёт сервис с новыми переменными и политикой проверки здоровья.
+- `docker inspect -f '{{.State.Health.Status}}' pulsenode` — показывает текущий статус healthcheck (`starting`, `healthy`, `unhealthy`).

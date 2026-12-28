@@ -2,13 +2,19 @@ services:
   pulsenode:
     build:
       context: .
-    image: pulsenode:v1
-    container_name: pulsenode
+    image: ${PULSENODE_IMAGE:-pulsenode:v1}
+    container_name: ${PULSENODE_CONTAINER_NAME:-pulsenode}
     restart: unless-stopped
     ports:
-      - "8081:8080"
+      - "${PULSENODE_HOST_PORT:-8081}:${PULSENODE_CONTAINER_PORT:-8080}"
     volumes:
       - pulsenode_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c 'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:8080/\", timeout=2)' || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
 
 volumes:
   pulsenode_data:

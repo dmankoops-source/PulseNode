@@ -1,0 +1,11 @@
+
+## Git / CI / GHCR (добавлено)
+- `git status` — ветка, незакоммиченные правки и синхронизация с `origin/main`[span_0](start_span)[span_0](end_span).
+- `git remote -v` — текущий адрес `origin` (`fetch` / `push`)[span_1](start_span)[span_1](end_span).
+- `git remote add origin <URL>` — привязать новый репозиторий (подставлять реальный URL без `< >`, для `PulseNode` уже привязан)[span_2](start_span)[span_2](end_span).
+- `git branch -M main` — задать основную ветку `main`[span_3](start_span)[span_3](end_span).
+- `git add .` — добавить изменения в индекс[span_4](start_span)[span_4](end_span).
+- `git commit -m "..."` — сохранить коммит локально.
+- `git push -u origin main` — первый пуш с привязкой ветки (дальше хватит `git push`)[span_5](start_span)[span_5](end_span).
+- `docker compose config -q` — проверить итоговый compose-конфиг.
+- `docker pull ghcr.io/dmankoops-source/pulsenode:latest` — затянуть образ из GHCR[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span).

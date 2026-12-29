@@ -5,6 +5,7 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   validate-and-build:
@@ -19,5 +20,15 @@ jobs:
       - name: Validate compose config
         run: docker compose config -q
 
-      - name: Build PulseNode image
-        run: docker build -t "${PULSENODE_IMAGE:-pulsenode:v1}" .
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build PulseNode image with cache
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: ${{ env.PULSENODE_IMAGE || 'pulsenode:v1' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

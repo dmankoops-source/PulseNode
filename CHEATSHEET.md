@@ -98,3 +98,14 @@ docker exec pulsenode cat /app/data/events.log
 - `docker compose config` — проверяет итоговый конфиг после подстановки переменных из `.env`.
 - `docker compose up -d --build` — пересоздаёт сервис с новыми переменными и политикой проверки здоровья.
 - `docker inspect -f '{{.State.Health.Status}}' pulsenode` — показывает текущий статус healthcheck (`starting`, `healthy`, `unhealthy`).
+
+## Git / CI / GHCR
+- `git status` — ветка, незакоммиченные правки и синхронизация с `origin/main`
+- `git remote -v` — текущий адрес `origin` (`fetch` / `push`)
+- `git remote add origin <URL>` — привязать новый репозиторий (подставлять реальный URL без `< >`, для `PulseNode` уже привязан)
+- `git branch -M main` — задать основную ветку `main`
+- `git add .` — добавить изменения в индекс
+- `git commit -m "..."` — сохранить коммит локально
+- `git push -u origin main` — первый пуш с привязкой ветки (дальше хватит `git push`)
+- `docker compose config -q` — проверить итоговый compose-конфиг
+- `docker pull ghcr.io/dmankoops-source/pulsenode:latest` — затянуть образ из GHCR

@@ -7,6 +7,10 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   validate-and-build:
     runs-on: ubuntu-latest
@@ -23,12 +27,21 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build PulseNode image with cache
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push PulseNode image
         uses: docker/build-push-action@v6
         with:
           context: .
-          push: false
-          load: true
-          tags: ${{ env.PULSENODE_IMAGE || 'pulsenode:v1' }}
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: |
+            ghcr.io/dmankoops-source/pulsenode:latest
+            ghcr.io/dmankoops-source/pulsenode:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
